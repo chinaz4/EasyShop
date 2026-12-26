@@ -1,0 +1,13 @@
+/* Default look of plain HTML tags. Tailwind already resets margins and box sizes. */
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+  font: 400 var(--text-body) / 1.4 var(--font-sans);
+}
+
+h1 { font-size: var(--text-title); font-weight: 800; }
+h2 { font-size: var(--text-section); font-weight: 800; }
+
+button { cursor: pointer; }
+
+:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }

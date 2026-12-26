@@ -1,0 +1,6 @@
+# Same line endings on Windows and Mac, so Git does not report whole files as changed.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.woff2 binary

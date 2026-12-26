@@ -1,0 +1,54 @@
+/* Building blocks every page can use. Page-only styles go in that page's own CSS file. */
+
+.card { background: var(--color-card); border-radius: var(--radius-card); padding: 24px; }
+.muted { color: var(--color-muted); }
+.big-number { font-size: var(--text-big); font-weight: 800; }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--spacing-touch);
+  padding: 0 24px;
+  border: 2px solid var(--color-shop);
+  border-radius: var(--radius-button);
+  background: var(--color-shop);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.button:hover { background: var(--color-shop-deep); border-color: var(--color-shop-deep); }
+.button:disabled { opacity: 0.5; cursor: not-allowed; }
+.button--gold, .button--gold:hover { background: var(--color-gold); border-color: var(--color-gold); color: var(--color-ink); }
+.button--outline { background: var(--color-card); color: var(--color-shop); }
+.button--outline:hover { background: var(--color-gain-soft); }
+
+.field { display: grid; gap: 8px; font-size: var(--text-label); font-weight: 700; }
+.field input, .field select {
+  width: 100%;
+  min-height: var(--spacing-touch);
+  padding: 0 16px;
+  border: 2px solid var(--color-line);
+  border-radius: var(--radius-button);
+  background: var(--color-card);
+  font-size: var(--text-body);
+  font-weight: 400;
+}
+
+.tag { display: inline-block; padding: 4px 14px; border-radius: 999px; font-size: var(--text-label); font-weight: 700; }
+.tag--gain { background: var(--color-gain-soft); color: var(--color-gain); }
+.tag--loss { background: var(--color-loss-soft); color: var(--color-loss); }
+.tag--low { background: var(--color-low-soft); color: var(--color-low-ink); }
+
+.item-picture {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  object-fit: cover;
+  font-weight: 800;
+}
+
+.message { padding: 16px; border-radius: var(--radius-button); background: var(--color-loss-soft); color: var(--color-loss); font-weight: 700; }
