@@ -4,13 +4,78 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sell · EasyShop</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/shared/css/app.css">
   <link rel="stylesheet" href="/sell/sell.css">
 </head>
 <body>
-  <main class="page">
-    <h1>Tap what the customer is buying</h1>
-    <p class="muted">This page is not built yet. See tasks S1 to S4 in docs/TASKS.md.</p>
+  <main class="page sell-page">
+    <section class="sell-shop" id="sell-shop">
+      <h1 id="sell-title" tabindex="-1">Tap what the customer is buying</h1>
+      <input class="sell-input" id="sell-search" type="search" placeholder="Find an item…" aria-label="Find an item" autocomplete="off">
+      <div class="sell-categories" id="sell-categories" role="group" aria-label="Kind of item"></div>
+      <div id="sell-load-error" hidden>
+        <p class="message" id="sell-load-message" role="alert"></p>
+        <button class="button sell-retry" id="sell-retry" type="button">Try again</button>
+      </div>
+      <p class="muted" id="sell-empty" role="status">Loading items…</p>
+      <div class="sell-tiles" id="sell-tiles"></div>
+    </section>
+
+    <div class="sell-backdrop" id="sell-backdrop" hidden></div>
+
+    <!-- Beside the items on a laptop. On a phone it is a pop-up that the Save bar opens. -->
+    <form class="card sell-panel" id="sell-panel" aria-labelledby="sell-panel-title" novalidate>
+      <h2 id="sell-panel-title" tabindex="-1">This sale</h2>
+      <p class="muted" id="sell-no-lines">Nothing yet. Tap an item to add it.</p>
+      <ul id="sell-lines"></ul>
+      <p class="sell-total"><span>Total</span> <strong id="sell-total"></strong></p>
+
+      <div class="sell-payment" id="sell-payment">
+        <h3 class="sell-label" id="sell-payment-label">How did they pay?</h3>
+        <div class="sell-choices sell-choices--three" role="group" aria-labelledby="sell-payment-label">
+          <button class="sell-choice" type="button" data-payment="cash">Cash</button>
+          <button class="sell-choice" type="button" data-payment="momo">MoMo</button>
+          <button class="sell-choice" type="button" data-payment="credit">Credit</button>
+        </div>
+
+        <div class="sell-payment" id="sell-cash">
+          <h3 class="sell-label" id="sell-given-label">Money customer gave</h3>
+          <div class="sell-choices" role="group" aria-labelledby="sell-given-label">
+            <button class="sell-note" type="button" data-given="5">₵5</button>
+            <button class="sell-note" type="button" data-given="10">₵10</button>
+            <button class="sell-note" type="button" data-given="20">₵20</button>
+            <button class="sell-note" type="button" data-given="50">₵50</button>
+            <button class="sell-note" type="button" data-given="100">₵100</button>
+            <button class="sell-note" type="button" data-given="200">₵200</button>
+            <button class="sell-note sell-note--wide" type="button" data-given="exact">Exact</button>
+          </div>
+          <label class="sell-label" for="sell-given">Or type any amount</label>
+          <input class="sell-input" id="sell-given" type="text" inputmode="decimal" autocomplete="off">
+        </div>
+
+        <div class="sell-payment" id="sell-credit" hidden>
+          <label class="sell-label" for="sell-customer">Who is taking it on credit?</label>
+          <input class="sell-input" id="sell-customer" type="text" autocomplete="off" maxlength="60">
+        </div>
+      </div>
+
+      <!-- Stays in view while the rest of the sale scrolls. -->
+      <div class="sell-finish">
+        <p class="sell-change" id="sell-change" role="status"></p>
+        <p class="message" id="sell-error" role="alert" hidden></p>
+        <button class="button button--gold" id="sell-save" type="submit"></button>
+      </div>
+      <button class="sell-clear" id="sell-clear" type="button">Clear this sale</button>
+      <button class="button button--outline sell-more" id="sell-more" type="button">Add more items</button>
+    </form>
+
+    <div class="sell-bar" id="sell-bar">
+      <strong id="sell-bar-total"></strong>
+      <button class="button button--gold" id="sell-open" type="button">Save <span aria-hidden="true">✓</span></button>
+    </div>
+
+    <p class="sell-toast" id="sell-toast" role="status"></p>
   </main>
   <script type="module" src="/sell/sell.js"></script>
 </body>
