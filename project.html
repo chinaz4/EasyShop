@@ -1,0 +1,528 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyShop — Sign In</title>
+
+    <style>
+        :root {
+            --bg: #07261b;
+            --surface: #ffffff;
+            --surface-soft: #f5f7f6;
+            --green: #0b6e4f;
+            --green-light: #e7f3ee;
+            --gold: #f4b400;
+            --text: #16221c;
+            --muted: #5d6d65;
+            --border: #dfe6e2;
+            --danger: #b91c1c;
+            --danger-bg: #fef2f2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 14px;
+            color: var(--text);
+        }
+
+        .phone-card {
+            width: 100%;
+            max-width: 390px;
+            background: var(--surface);
+            border-radius: 28px;
+            padding: 24px 20px 26px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .brand-badge {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            background: var(--green);
+            color: #d9f99d;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 1.15rem;
+        }
+
+        .brand-name {
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        h1 {
+            font-size: 1.65rem;
+            line-height: 1.15;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .shop-meta {
+            color: var(--muted);
+            font-size: 0.95rem;
+            margin-bottom: 18px;
+        }
+
+        .staff-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .staff-card {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border);
+            background: var(--surface);
+            text-align: left;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .staff-card.selected {
+            border-color: var(--green);
+            background: #f9fcfa;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .avatar.green {
+            background: var(--green);
+            color: #fff;
+        }
+
+        .avatar.gold {
+            background: var(--gold);
+            color: #1f2419;
+        }
+
+        .staff-info {
+            flex: 1;
+        }
+
+        .staff-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .staff-role {
+            font-size: 0.9rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .check {
+            color: var(--green);
+            font-size: 1.25rem;
+            font-weight: 800;
+            opacity: 0;
+        }
+
+        .staff-card.selected .check {
+            opacity: 1;
+        }
+
+        .pin-section {
+            text-align: center;
+        }
+
+        .pin-label {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .pin-dots {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid #b9c5be;
+            background: transparent;
+            transition: all 0.12s ease;
+        }
+
+        .dot.filled {
+            border-color: var(--green);
+            background: var(--green);
+            transform: scale(1.08);
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .key {
+            height: 56px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            background: var(--surface-soft);
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .key:active {
+            transform: scale(0.97);
+            background: var(--green-light);
+        }
+
+        .key.action {
+            font-size: 1.15rem;
+            color: var(--green);
+        }
+
+        .status {
+            min-height: 22px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            border-radius: 10px;
+            padding: 4px 8px;
+        }
+
+        .status.error {
+            color: var(--danger);
+            background: var(--danger-bg);
+        }
+
+        .status.ok {
+            color: var(--green);
+            background: var(--green-light);
+        }
+
+        .forgot-wrap {
+            text-align: center;
+            margin-top: 6px;
+        }
+
+        .forgot-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 0.92rem;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .shake {
+            animation: shake 0.28s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-6px);
+            }
+
+            75% {
+                transform: translateX(6px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="phone-card">
+
+        <div class="brand">
+            <div class="brand-badge">ES</div>
+            <div class="brand-name">EasyShop</div>
+        </div>
+
+        <h1>Akwaaba! Who is at the counter?</h1>
+
+        <p class="shop-meta">
+            Ama's Provision Store, Madina
+        </p>
+
+        <div class="staff-list" role="radiogroup" aria-label="Select counter staff">
+
+            <button
+                class="staff-card selected"
+                type="button"
+                data-user="ama"
+                data-name="Auntie Ama"
+                data-pin="1234"
+                role="radio"
+                aria-checked="true"
+            >
+                <div class="avatar green">AA</div>
+
+                <div class="staff-info">
+                    <div class="staff-name">Auntie Ama</div>
+                    <div class="staff-role">Owner · sees all money</div>
+                </div>
+
+                <div class="check">✓</div>
+            </button>
+
+            <button
+                class="staff-card"
+                type="button"
+                data-user="kofi"
+                data-name="Kofi Mensah"
+                data-pin="5678"
+                role="radio"
+                aria-checked="false"
+            >
+                <div class="avatar gold">KM</div>
+
+                <div class="staff-info">
+                    <div class="staff-name">Kofi Mensah</div>
+                    <div class="staff-role">Assistant · records sales and stock</div>
+                </div>
+
+                <div class="check">✓</div>
+            </button>
+
+        </div>
+
+        <section class="pin-section" aria-label="PIN entry">
+
+            <div class="pin-label">Enter your PIN</div>
+
+            <div class="pin-dots" id="pin-dots">
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+            </div>
+
+            <div class="status" id="status" aria-live="polite"></div>
+
+            <div class="keypad" id="keypad">
+
+                <button class="key" type="button" data-digit="1">1</button>
+                <button class="key" type="button" data-digit="2">2</button>
+                <button class="key" type="button" data-digit="3">3</button>
+
+                <button class="key" type="button" data-digit="4">4</button>
+                <button class="key" type="button" data-digit="5">5</button>
+                <button class="key" type="button" data-digit="6">6</button>
+
+                <button class="key" type="button" data-digit="7">7</button>
+                <button class="key" type="button" data-digit="8">8</button>
+                <button class="key" type="button" data-digit="9">9</button>
+
+                <button
+                    class="key action"
+                    type="button"
+                    id="backspace-btn"
+                    aria-label="Delete digit"
+                >⌫</button>
+
+                <button class="key" type="button" data-digit="0">0</button>
+
+                <button
+                    class="key action"
+                    type="button"
+                    id="confirm-btn"
+                    aria-label="Confirm PIN"
+                >✓</button>
+
+            </div>
+
+        </section>
+
+        <div class="forgot-wrap">
+            <button class="forgot-btn" type="button" id="forgot-btn">
+                Forgot your PIN? Ask the owner.
+            </button>
+        </div>
+
+    </main>
+
+    <script>
+        // Get HTML elements
+        const staffCards = [...document.querySelectorAll(".staff-card")];
+        const dots = [...document.querySelectorAll(".dot")];
+        const dotsWrap = document.getElementById("pin-dots");
+        const statusEl = document.getElementById("status");
+        const keypad = document.getElementById("keypad");
+        const forgotBtn = document.getElementById("forgot-btn");
+
+        // Default active staff member
+        let activeStaff = staffCards[0];
+        let pin = "";
+
+        // Update PIN dots
+        function renderDots() {
+            dots.forEach((dot, idx) => {
+                dot.classList.toggle("filled", idx < pin.length);
+            });
+        }
+
+        // Display status messages
+        function setStatus(text, type = "") {
+            statusEl.textContent = text;
+            statusEl.className = type ? `status ${type}` : "status";
+        }
+
+        // Select staff member
+        staffCards.forEach((card) => {
+            card.addEventListener("click", () => {
+
+                staffCards.forEach((c) => {
+                    c.classList.remove("selected");
+                    c.setAttribute("aria-checked", "false");
+                });
+
+                card.classList.add("selected");
+                card.setAttribute("aria-checked", "true");
+
+                activeStaff = card;
+                pin = "";
+
+                renderDots();
+                setStatus("");
+            });
+        });
+
+        // Verify PIN
+        function verifyPin() {
+
+            if (pin.length < 4) {
+                setStatus("Enter all 4 PIN digits.", "error");
+                return;
+            }
+
+            if (pin === activeStaff.dataset.pin) {
+
+                sessionStorage.setItem(
+                    "easyshop_user",
+                    JSON.stringify({
+                        id: activeStaff.dataset.user,
+                        name: activeStaff.dataset.name
+                    })
+                );
+
+                setStatus(
+                    `Signed in as ${activeStaff.dataset.name}.`,
+                    "ok"
+                );
+
+                // Uncomment to connect to the home page:
+                // setTimeout(() => {
+                //     window.location.href = "home.html";
+                // }, 500);
+
+            } else {
+
+                setStatus("Incorrect PIN. Try again.", "error");
+
+                dotsWrap.classList.remove("shake");
+
+                void dotsWrap.offsetWidth;
+
+                dotsWrap.classList.add("shake");
+
+                pin = "";
+                renderDots();
+            }
+        }
+
+        // Handle keypad clicks
+        keypad.addEventListener("click", (e) => {
+
+            const btn = e.target.closest("button");
+
+            if (!btn) return;
+
+            // Number buttons
+            if (btn.dataset.digit !== undefined && pin.length < 4) {
+
+                pin += btn.dataset.digit;
+
+                setStatus("");
+                renderDots();
+
+                if (pin.length === 4) {
+                    verifyPin();
+                }
+
+            }
+
+            // Backspace button
+            else if (btn.id === "backspace-btn") {
+
+                pin = pin.slice(0, -1);
+
+                setStatus("");
+                renderDots();
+
+            }
+
+            // Confirm button
+            else if (btn.id === "confirm-btn") {
+
+                verifyPin();
+
+            }
+
+        });
+
+        // Forgot PIN button
+        forgotBtn.addEventListener("click", () => {
+
+            setStatus(
+                "PIN resets are handled by the shop owner (Auntie Ama).",
+                "ok"
+            );
+
+        });
+
+    </script>
+
+</body>
+</html>
