@@ -1,2 +1,0 @@
-/* Plain CSS for the login page only. Start every class name with "login-", for example .login-list */
-.login-form { display: grid; gap: 16px; max-width: 420px; margin-top: 24px; }
