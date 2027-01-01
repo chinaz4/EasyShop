@@ -1,19 +1,19 @@
 .login-page {
   min-height: 100vh;
   margin: 0;
-  background: var(--color-bg-dark, #07261b);
+  background: var(--color-shop-deep, #07261b);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: clamp(16px, 4vw, 40px);
-  color: var(--color-text, #16221c);
+  color: var(--color-ink, #16221c);
   font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
 }
 
 .login-card {
   width: 100%;
   max-width: 400px;
-  background: var(--color-surface, #ffffff);
+  background: var(--color-card, #ffffff);
   border-radius: var(--radius-card, 28px);
   padding: clamp(20px, 4vw, 28px);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
@@ -71,9 +71,9 @@
   gap: 14px;
   padding: 13px 15px;
   border-radius: 18px;
-  border: 2px solid var(--color-border, #dfe6e2);
-  background: var(--color-surface, #ffffff);
-  color: var(--color-text, #16221c);
+  border: 2px solid var(--color-line, #dfe6e2);
+  background: var(--color-card, #ffffff);
+  color: var(--color-ink, #16221c);
   text-align: left;
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
@@ -81,7 +81,7 @@
 
 .login-staff-card.is-selected {
   border-color: var(--color-shop, #0b6e4f);
-  background: var(--color-shop-tint, #f4faf7);
+  background: var(--color-gain-soft, #f4faf7);
 }
 
 .login-avatar {
@@ -174,13 +174,13 @@
 }
 
 .login-status.is-error {
-  color: var(--color-danger, #b91c1c);
-  background: var(--color-danger-bg, #fef2f2);
+  color: var(--color-loss, #b91c1c);
+  background: var(--color-loss-soft, #fef2f2);
 }
 
 .login-status.is-ok {
   color: var(--color-shop, #0b6e4f);
-  background: var(--color-shop-tint, #e7f3ee);
+  background: var(--color-gain-soft, #e7f3ee);
 }
 
 .login-keypad {
@@ -193,18 +193,18 @@
 .login-key {
   height: 56px;
   border-radius: 16px;
-  border: 1px solid var(--color-border, #dfe6e2);
-  background: var(--color-surface-soft, #f5f7f6);
+  border: 1px solid var(--color-line, #dfe6e2);
+  background: var(--color-page, #f5f7f6);
   font-size: 1.35rem;
   font-weight: 700;
-  color: var(--color-text, #16221c);
+  color: var(--color-ink, #16221c);
   cursor: pointer;
 }
 
 .login-key:active,
 .login-key.is-pressed {
   transform: scale(0.97);
-  background: var(--color-shop-tint, #e7f3ee);
+  background: var(--color-gain-soft, #e7f3ee);
 }
 
 .login-key--action {

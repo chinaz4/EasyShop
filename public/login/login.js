@@ -86,7 +86,7 @@ function renderStaffCards() {
 
     const roleEl = document.createElement('div');
     roleEl.className = 'login-staff-role';
-    roleEl.textContent = user.subtitle || user.role || (owner ? 'Owner · sees all money' : 'Assistant · records sales and stock');
+    roleEl.textContent = owner ? 'Owner · sees all money' : 'Assistant · records sales and stock';
 
     const check = document.createElement('div');
     check.className = 'login-check';
@@ -178,6 +178,7 @@ document.addEventListener('keydown', (event) => {
     event.preventDefault();
     removeDigit();
   } else if (event.key === 'Enter') {
+    if (event.target.closest('.login-staff-card, .login-forgot-btn')) return;
     event.preventDefault();
     void submitLogin();
   }
@@ -209,3 +210,7 @@ async function init() {
 }
 
 void init();
+
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) location.reload();
+});
