@@ -248,7 +248,7 @@ function renderPeriod(period) {
   });
 
   drawBars(els.chart, chartData, {
-    showValues: period !== 'month',
+    showValues: days <= 10,
     onSelect: (item) => showDayDetail(item),
   });
 
