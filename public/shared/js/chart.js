@@ -52,7 +52,6 @@ function ensureStyles() {
     .es-chart__plot {
       display: flex;
       align-items: stretch;
-      gap: var(--es-chart-gap, 8px);
       width: 100%;
       min-width: 0;
       position: relative;
@@ -72,7 +71,8 @@ function ensureStyles() {
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 0;
+      /* The space between bars belongs to the buttons, so a tap there still counts. */
+      padding: 0 calc(var(--es-chart-gap, 8px) / 2);
       border: 0;
       background: none;
       color: inherit;
@@ -81,6 +81,7 @@ function ensureStyles() {
       position: relative;
       z-index: 1;
     }
+    .es-chart__col:disabled { cursor: default; }
     .es-chart__col:hover .es-chart__bar { filter: brightness(0.92); }
     .es-chart__col[aria-pressed='true'] {
       background: rgba(242, 183, 5, 0.08);
@@ -171,55 +172,36 @@ function ensureStyles() {
   document.head.append(style);
 }
 
+const MIN_BAR = 4; // px, so a very small day can still be seen
+const VALUE_SPACE = 22; // px kept free for the number above or below a bar
+
 // Pure geometry helper so bar proportions can be tested without a browser DOM.
+// Gains and losses share one scale, so a loss of 20 is as tall as a gain of 20.
+// A value of null means the day has not come yet: it keeps its place but has no bar.
 export function computeBarLayout(data, { height = 180, showValues = null } = {}) {
   if (!data.length) {
     return { posHeight: height, negHeight: 0, bars: [] };
   }
-  const values = data.map((item) => Number(item.value) || 0);
+  const values = data.map((item) => (item.value === null ? null : Number(item.value) || 0));
   const maxPos = Math.max(0, ...values);
   const maxNeg = Math.max(0, ...values.map((v) => (v < 0 ? -v : 0)));
   const useValues = showValues ?? data.length <= 10;
-  const valReserve = useValues ? 22 : 0;
+  const valueSpace = useValues ? VALUE_SPACE : 0;
 
-  let posHeight = 0;
-  let negHeight = 0;
-  if (maxPos === 0 && maxNeg === 0) {
-    posHeight = height;
-    negHeight = 0;
-  } else if (maxNeg === 0) {
-    posHeight = height;
-    negHeight = 0;
-  } else if (maxPos === 0) {
-    posHeight = 0;
-    negHeight = height;
-  } else {
-    const total = maxPos + maxNeg;
-    const minZone = Math.min(48, Math.round(height * 0.25));
-    posHeight = Math.round((maxPos / total) * height);
-    negHeight = height - posHeight;
-    if (posHeight < minZone) {
-      posHeight = minZone;
-      negHeight = height - minZone;
-    } else if (negHeight < minZone) {
-      negHeight = minZone;
-      posHeight = height - minZone;
-    }
-  }
+  const barSpace = height - (maxPos > 0 ? valueSpace : 0) - (maxNeg > 0 ? valueSpace : 0);
+  const bigger = Math.max(maxPos, maxNeg);
+  const smaller = Math.min(maxPos, maxNeg);
+  let pxPerCedi = bigger > 0 ? barSpace / (bigger + smaller) : 0;
+  if (smaller > 0 && smaller * pxPerCedi < MIN_BAR) pxPerCedi = (barSpace - MIN_BAR) / bigger;
+  const barHeight = (value) => Math.max(MIN_BAR, Math.round(Math.abs(value) * pxPerCedi));
 
-  const posBarSpace = Math.max(12, posHeight - (maxPos > 0 ? valReserve : 0));
-  const negBarSpace = Math.max(12, negHeight - (maxNeg > 0 ? valReserve : 0));
+  const negHeight = maxNeg > 0 ? barHeight(maxNeg) + valueSpace : 0;
+  const posHeight = height - negHeight;
 
   const bars = values.map((value) => {
-    if (value > 0) {
-      const px = maxPos > 0 ? Math.max(4, Math.round((value / maxPos) * posBarSpace)) : 0;
-      return { kind: 'gain', value, heightPx: px };
-    }
-    if (value < 0) {
-      const px = maxNeg > 0 ? Math.max(4, Math.round((Math.abs(value) / maxNeg) * negBarSpace)) : 0;
-      return { kind: 'loss', value, heightPx: px };
-    }
-    return { kind: 'zero', value: 0, heightPx: 0 };
+    if (value === null) return { kind: 'future', value: null, heightPx: 0 };
+    if (value === 0) return { kind: 'zero', value: 0, heightPx: 0 };
+    return { kind: value > 0 ? 'gain' : 'loss', value, heightPx: barHeight(value) };
   });
 
   return { posHeight, negHeight, showValues: useValues, bars };
@@ -250,8 +232,9 @@ function buildLegend() {
 
 /**
  * Draws a responsive gain/loss bar chart inside `container`.
+ * Returns { select(index) }, which does the same as tapping that bar.
  * @param {HTMLElement} container
- * @param {Array<{label: string, value: number, ariaLabel?: string}>} data
+ * @param {Array<{label: string, value: number|null, ariaLabel?: string}>} data
  * @param {object} [options]
  */
 export function drawBars(container, data, options = {}) {
@@ -278,11 +261,12 @@ export function drawBars(container, data, options = {}) {
     empty.textContent = emptyMessage;
     wrapper.append(empty);
     container.replaceChildren(wrapper);
-    return;
+    return { select() {} };
   }
 
   const layout = computeBarLayout(data, { height, showValues });
   const dense = data.length > 14;
+  const lastIndex = data.findLastIndex((item) => item.value !== null);
 
   const plot = document.createElement('div');
   plot.className = 'es-chart__plot';
@@ -302,6 +286,12 @@ export function drawBars(container, data, options = {}) {
     buttons.forEach((btn, i) => btn.setAttribute('aria-pressed', i === activeIndex ? 'true' : 'false'));
   };
 
+  const select = (index) => {
+    activeIndex = index;
+    updatePressed();
+    if (onSelect) onSelect(data[index], index);
+  };
+
   data.forEach((item, index) => {
     const info = layout.bars[index];
     const btn = document.createElement('button');
@@ -309,8 +299,11 @@ export function drawBars(container, data, options = {}) {
     btn.className = 'es-chart__col';
     btn.setAttribute('aria-pressed', index === activeIndex ? 'true' : 'false');
 
+    btn.disabled = info.kind === 'future';
+
     const status = info.kind === 'gain' ? 'Gain' : info.kind === 'loss' ? 'Loss' : 'No gain or loss';
-    const spokenLabel = item.ariaLabel || `${item.label || `Day ${index + 1}`}: ${status} ${money(Math.abs(info.value))}`;
+    const result = info.kind === 'future' ? 'not here yet' : `${status} ${money(Math.abs(info.value))}`;
+    const spokenLabel = item.ariaLabel || `${item.label || `Day ${index + 1}`}: ${result}`;
     btn.setAttribute('aria-label', spokenLabel);
 
     // Positive zone above zero line
@@ -327,7 +320,7 @@ export function drawBars(container, data, options = {}) {
       }
       const bar = document.createElement('div');
       bar.className = 'es-chart__bar es-chart__bar--gain';
-      if (highlightLast && index === data.length - 1) bar.classList.add('es-chart__bar--today');
+      if (highlightLast && index === lastIndex) bar.classList.add('es-chart__bar--today');
       bar.style.height = `${info.heightPx}px`;
       posZone.append(bar);
     } else if (info.kind === 'zero' && layout.posHeight > 0) {
@@ -375,15 +368,12 @@ export function drawBars(container, data, options = {}) {
     label.textContent = item.label ?? '';
 
     btn.append(posZone, negZone, label);
-    btn.addEventListener('click', () => {
-      activeIndex = index;
-      updatePressed();
-      if (onSelect) onSelect(item, index);
-    });
+    btn.addEventListener('click', () => select(index));
     buttons.push(btn);
     plot.append(btn);
   });
 
   wrapper.append(plot);
   container.replaceChildren(wrapper);
+  return { select };
 }
