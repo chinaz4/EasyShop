@@ -8,9 +8,78 @@
   <link rel="stylesheet" href="/report/report.css">
 </head>
 <body>
-  <main class="page">
-    <h1>How is my shop doing?</h1>
-    <p class="muted">This page is not built yet. See tasks R1 to R3 in docs/TASKS.md.</p>
+  <main class="page report-page">
+    <header class="report-header">
+      <div>
+        <h1>How is my shop doing?</h1>
+        <p id="report-print-meta" class="report-print-meta"></p>
+      </div>
+      <div class="report-controls" role="group" aria-label="Choose report period">
+        <button type="button" class="report-pill" data-period="today" aria-pressed="false">Today</button>
+        <button type="button" class="report-pill" data-period="week" aria-pressed="false">This week</button>
+        <button type="button" class="report-pill" data-period="month" aria-pressed="true">This month</button>
+        <button type="button" id="report-print" class="report-pill report-pill--action">Print / share</button>
+      </div>
+    </header>
+
+    <div id="report-error" class="message" role="alert" hidden></div>
+
+    <div id="report-content" class="report-content" hidden>
+      <section class="card report-summary" aria-label="Period summary">
+        <p id="report-sentence" class="report-sentence"></p>
+      </section>
+
+      <section class="report-cards" aria-label="Money totals">
+        <article class="card report-stat">
+          <p class="report-stat__label">Money from sales</p>
+          <p id="report-sold" class="report-stat__value"></p>
+        </article>
+        <article class="card report-stat">
+          <p class="report-stat__label">What the goods cost you</p>
+          <p id="report-cost" class="report-stat__value"></p>
+        </article>
+        <article id="report-made-card" class="card report-stat report-stat--made">
+          <p id="report-made-label" class="report-stat__label">▲ Money you made</p>
+          <p id="report-made" class="report-stat__value"></p>
+        </article>
+      </section>
+
+      <section class="card report-chart-card" aria-labelledby="report-chart-heading">
+        <div class="report-chart-head">
+          <h2 id="report-chart-heading">Gain or loss each day</h2>
+          <div class="report-legend" aria-label="Chart legend">
+            <span class="report-legend__item report-legend__item--gain">
+              <span class="report-legend__swatch report-legend__swatch--gain" aria-hidden="true"></span>
+              ▲ gain day
+            </span>
+            <span class="report-legend__item report-legend__item--loss">
+              <span class="report-legend__swatch report-legend__swatch--loss" aria-hidden="true"></span>
+              ▼ loss day
+            </span>
+          </div>
+        </div>
+        <div id="report-chart"></div>
+        <div id="report-day-detail" class="report-day-detail muted" aria-live="polite">Tap a bar to see that day.</div>
+        <div id="report-day-nav" class="report-day-nav" role="group" aria-label="Move between days">
+          <button type="button" id="report-day-before" class="report-pill">‹ Day before</button>
+          <button type="button" id="report-day-after" class="report-pill">Day after ›</button>
+        </div>
+      </section>
+
+      <div class="report-bottom">
+        <section class="card report-sellers" aria-labelledby="report-sellers-heading">
+          <h2 id="report-sellers-heading">Best sellers · money made</h2>
+          <ul id="report-sellers-list" class="report-sellers__list"></ul>
+        </section>
+
+        <section id="report-debts" class="card report-debts" aria-labelledby="report-debts-heading">
+          <h2 id="report-debts-heading">Who owes me</h2>
+          <p class="muted report-debts__empty">Customer debts will show here once Who owes me (B3) is added.</p>
+        </section>
+      </div>
+    </div>
+
+    <p id="report-loading" class="muted">Loading your shop numbers…</p>
   </main>
   <script type="module" src="/report/report.js"></script>
 </body>
