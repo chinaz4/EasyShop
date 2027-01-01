@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EasyShop — Sign In</title>
+  <link rel="stylesheet" href="/shared/css/theme.css" />
+  <link rel="stylesheet" href="./login.css" />
+</head>
+<body class="login-page">
+  <main class="login-card" aria-labelledby="login-heading">
+    <header class="login-brand">
+      <div class="login-brand-badge" aria-hidden="true">ES</div>
+      <div class="login-brand-name">EasyShop</div>
+    </header>
+
+    <h1 id="login-heading" class="login-title">Akwaaba! Who is at the counter?</h1>
+    <p class="login-shop-meta">Ama's Provision Store, Madina</p>
+
+    <div
+      class="login-staff-list"
+      id="login-staff-list"
+      role="radiogroup"
+      aria-label="Select counter staff"
+    ></div>
+
+    <section class="login-pin-section" aria-label="PIN entry">
+      <div class="login-pin-label" id="login-pin-label">Enter your PIN</div>
+      <div class="login-pin-dots" id="login-pin-dots" aria-live="polite">
+        <span class="login-dot"></span>
+        <span class="login-dot"></span>
+        <span class="login-dot"></span>
+        <span class="login-dot"></span>
+      </div>
+
+      <div class="login-status" id="login-status" role="status" aria-live="polite"></div>
+
+      <div class="login-keypad" id="login-keypad">
+        <button class="login-key" type="button" data-digit="1">1</button>
+        <button class="login-key" type="button" data-digit="2">2</button>
+        <button class="login-key" type="button" data-digit="3">3</button>
+        <button class="login-key" type="button" data-digit="4">4</button>
+        <button class="login-key" type="button" data-digit="5">5</button>
+        <button class="login-key" type="button" data-digit="6">6</button>
+        <button class="login-key" type="button" data-digit="7">7</button>
+        <button class="login-key" type="button" data-digit="8">8</button>
+        <button class="login-key" type="button" data-digit="9">9</button>
+        <button class="login-key login-key--action" type="button" id="login-backspace-btn" aria-label="Delete digit">⌫</button>
+        <button class="login-key" type="button" data-digit="0">0</button>
+        <button class="login-key login-key--action" type="button" id="login-confirm-btn" aria-label="Confirm PIN">✓</button>
+      </div>
+    </section>
+
+    <div class="login-forgot-wrap">
+      <button class="login-forgot-btn" type="button" id="login-forgot-btn">
+        Forgot your PIN? Ask the owner.
+      </button>
+    </div>
+  </main>
+
+  <script type="module" src="./login.js"></script>
+</body>
+</html>
