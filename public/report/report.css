@@ -64,6 +64,13 @@
   background: var(--color-gain-soft);
 }
 
+.report-pill:disabled {
+  border-color: var(--color-line);
+  color: var(--color-muted);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .report-content {
   display: grid;
   gap: 20px;
@@ -236,6 +243,14 @@
   font-weight: 700;
 }
 
+/* On a phone the month bars are thin, so these move one day at a time. */
+.report-day-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  max-width: 420px;
+}
+
 .report-bottom {
   display: grid;
   grid-template-columns: 1fr;
@@ -361,6 +376,7 @@
   }
 
   .report-controls,
+  .report-day-nav,
   .report-day-detail--idle {
     display: none;
   }

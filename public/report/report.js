@@ -28,12 +28,18 @@ const els = {
   chartHeading: document.getElementById('report-chart-heading'),
   chart: document.getElementById('report-chart'),
   dayDetail: document.getElementById('report-day-detail'),
+  dayNav: document.getElementById('report-day-nav'),
+  dayBefore: document.getElementById('report-day-before'),
+  dayAfter: document.getElementById('report-day-after'),
   sellersList: document.getElementById('report-sellers-list'),
 };
 
 let allSales = [];
 let shop = null;
 let currentPeriod = 'month';
+let chart = null;
+let selectedDay = 0; // place of the chosen day in the chart
+let lastDay = 0; // place of today in the chart
 
 function periodRange(period, now = new Date()) {
   if (period === 'today') {
@@ -43,10 +49,12 @@ function periodRange(period, now = new Date()) {
     return { days, phrase, chartHeading, labelFor: (d) => `${weekdayShort(d)} ${dayNumber(d)}` };
   }
   if (period === 'week') {
+    // The shop's week runs from Sunday to Saturday.
     const days = 7;
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 6 - now.getDay());
     const phrase = 'This week';
     const chartHeading = 'Gain or loss each day';
-    return { days, phrase, chartHeading, labelFor: (d) => weekdayShort(d) };
+    return { days, end, phrase, chartHeading, labelFor: (d) => weekdayShort(d) };
   }
   const days = now.getDate();
   const monthName = now.toLocaleDateString('en-GB', { month: 'long' });
@@ -117,9 +125,16 @@ function renderCards(totals) {
   }
 }
 
+function updateDayButtons() {
+  els.dayBefore.disabled = selectedDay <= 0;
+  els.dayAfter.disabled = selectedDay >= lastDay;
+}
+
 function resetDayDetail() {
   els.dayDetail.className = 'report-day-detail report-day-detail--idle muted';
-  els.dayDetail.textContent = 'Tap a bar to see that day.';
+  els.dayDetail.textContent = lastDay > 0
+    ? 'Tap a bar to see that day, or use the buttons below.'
+    : 'Tap the bar to see that day.';
 }
 
 function showDayDetail(row) {
@@ -218,14 +233,15 @@ function renderBestSellers(periodSales) {
 function renderPeriod(period) {
   currentPeriod = period;
   const now = new Date();
-  const { days, phrase, chartHeading, labelFor } = periodRange(period, now);
+  const { days, end = now, phrase, chartHeading, labelFor } = periodRange(period, now);
 
   els.pills.forEach((pill) => {
     pill.setAttribute('aria-pressed', pill.dataset.period === period ? 'true' : 'false');
   });
 
-  const daily = groupByDay(allSales, days, now);
-  const validDays = new Set(daily.map((row) => row.day));
+  const today = dayKey(now);
+  const daily = groupByDay(allSales, days, end);
+  const validDays = new Set(daily.map((row) => row.day).filter((day) => day <= today));
   const periodSales = allSales.filter((sale) => validDays.has(dayKey(sale.date)));
   const totals = summarise(periodSales);
 
@@ -235,21 +251,32 @@ function renderPeriod(period) {
   renderSentence(phrase, totals);
   renderCards(totals);
   els.chartHeading.textContent = chartHeading;
+
+  // Until a bar is chosen, "Day before" starts from today.
+  lastDay = validDays.size - 1;
+  selectedDay = lastDay;
+  els.dayNav.hidden = lastDay < 1;
   resetDayDetail();
+  updateDayButtons();
 
   const chartData = daily.map((row) => {
-    const status = row.made < 0 ? `Loss ${money(Math.abs(row.made))}` : row.made > 0 ? `Gain ${money(row.made)}` : 'No gain or loss';
+    const isFuture = row.day > today;
+    const status = isFuture ? 'not here yet' : row.made < 0 ? `Loss ${money(Math.abs(row.made))}` : row.made > 0 ? `Gain ${money(row.made)}` : 'No gain or loss';
     return {
       ...row,
       label: labelFor(row.day),
-      value: row.made,
+      value: isFuture ? null : row.made,
       ariaLabel: `${longDate(`${row.day}T12:00:00`)}: ${status}`,
     };
   });
 
-  drawBars(els.chart, chartData, {
+  chart = drawBars(els.chart, chartData, {
     showValues: days <= 10,
-    onSelect: (item) => showDayDetail(item),
+    onSelect: (item, index) => {
+      selectedDay = index;
+      updateDayButtons();
+      showDayDetail(item);
+    },
   });
 
   renderBestSellers(periodSales);
@@ -258,6 +285,9 @@ function renderPeriod(period) {
 els.pills.forEach((pill) => {
   pill.addEventListener('click', () => renderPeriod(pill.dataset.period));
 });
+
+els.dayBefore.addEventListener('click', () => chart.select(selectedDay - 1));
+els.dayAfter.addEventListener('click', () => chart.select(selectedDay + 1));
 
 els.printBtn.addEventListener('click', () => window.print());
 
