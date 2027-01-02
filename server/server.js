@@ -4,6 +4,8 @@ import path from 'node:path';
 import jsonServer from 'json-server';
 import { createSeed } from './seed.js';
 import { loginRoute } from './routes/login.js';
+import { salesRoute } from './routes/sales.js';
+import { addStockRoute } from './routes/stock.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -27,6 +29,8 @@ export function createApp(dbFile, { logger = true } = {}) {
 
   // Our own routes go here, above the json-server router.
   app.post('/api/login', loginRoute(router.db));
+  app.post('/api/sales', salesRoute(router.db));
+  app.post('/api/products/:id/add-stock', addStockRoute(router.db));
 
   // Everything else (GET/POST/PATCH/DELETE) is handled by json-server.
   app.use('/api', router);
